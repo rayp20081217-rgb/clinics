@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#146c43">
+
+    <title>Laboratory | ClinicCare</title>
+
+    <meta name="description"
+          content="Manage laboratory test requests and results in ClinicCare.">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-mark">C</div>
+            <span>ClinicCare</span>
+        </div>
+
+        <nav class="side-nav">
+
+            <a href="dashboard.html" class="nav-link">
+                Dashboard
+            </a>
+
+            <a href="patients.html" class="nav-link">
+                Patients
+            </a>
+
+            <a href="appointments.html" class="nav-link">
+                Appointments
+            </a>
+
+            <a href="pharmacy.html" class="nav-link">
+                Pharmacy
+            </a>
+
+            <a href="laboratory.html" class="nav-link active">
+                Laboratory
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="user-mini">
+                <div class="avatar">CC</div>
+                <div>
+                    <strong>ClinicCare</strong>
+                    <small>Management System</small>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-area">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div>
+                <h2>Laboratory</h2>
+                <p>Laboratory management and test results</p>
+            </div>
+
+            <div class="status-pill">
+                Laboratory
+            </div>
+
+        </header>
+
+        <!-- PAGE HEADING -->
+        <section class="page-heading">
+
+            <div>
+                <h1>Laboratory Management</h1>
+                <p>
+                    Request tests, manage laboratory records
+                    and monitor results.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                class="btn btn-primary"
+                id="openLabForm">
+
+                + New Test Request
+
+            </button>
+
+        </section>
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <span>Total Tests</span>
+                <h2 id="totalTests">0</h2>
+                <small>All laboratory tests</small>
+            </div>
+
+            <div class="stat-card">
+                <span>Pending Tests</span>
+                <h2 id="pendingTests">0</h2>
+                <small>Awaiting processing</small>
+            </div>
+
+            <div class="stat-card">
+                <span>Processing</span>
+                <h2 id="processingTests">0</h2>
+                <small>Tests in progress</small>
+            </div>
+
+            <div class="stat-card">
+                <span>Completed Tests</span>
+                <h2 id="completedTests">0</h2>
+                <small>Results recorded</small>
+            </div>
+
+        </section>
+
+        <!-- NEW TEST FORM -->
+        <section
+            class="panel"
+            id="labFormSection"
+            style="display:none;">
+
+            <div class="panel-header">
+
+                <div>
+                    <h3 id="labFormTitle">New Laboratory Test</h3>
+                    <p>Enter laboratory test information.</p>
+                </div>
+
+                <button
+                    type="button"
+                    class="btn"
+                    id="closeLabForm">
+
+                    Close
+
+                </button>
+
+            </div>
+
+            <form id="labForm">
+
+                <input
+                    type="hidden"
+                    id="labRecordId">
+
+                <div class="form-grid">
+
+                    <div class="full-field">
+                        <label for="labPatient">
+                            Select Patient
+                        </label>
+
+                        <select id="labPatient" required>
+                            <option value="">Loading patients...</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="labTestName">
+                            Test Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="labTestName"
+                            placeholder="e.g. Full Blood Count"
+                            required>
+                    </div>
+
+                    <div>
+                        <label for="labCategory">
+                            Test Category
+                        </label>
+
+                        <select id="labCategory" required>
+
+                            <option value="">Select category</option>
+                            <option value="Hematology">Hematology</option>
+                            <option value="Biochemistry">Biochemistry</option>
+                            <option value="Microbiology">Microbiology</option>
+                            <option value="Parasitology">Parasitology</option>
+                            <option value="Serology">Serology</option>
+                            <option value="Urinalysis">Urinalysis</option>
+                            <option value="Other">Other</option>
+
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="labSampleType">
+                            Sample Type
+                        </label>
+
+                        <select id="labSampleType">
+
+                            <option value="">Select sample</option>
+                            <option value="Blood">Blood</option>
+                            <option value="Urine">Urine</option>
+                            <option value="Stool">Stool</option>
+                            <option value="Sputum">Sputum</option>
+                            <option value="Swab">Swab</option>
+                            <option value="Other">Other</option>
+
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="labStatus">
+                            Test Status
+                        </label>
+
+                        <select id="labStatus" required>
+
+                            <option value="Pending">Pending</option>
+                            <option value="Sample Collected">Sample Collected</option>
+                            <option value="Processing">Processing</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+
+                        </select>
+                    </div>
+
+                    <div class="full-field">
+                        <label for="labResult">
+                            Test Result
+                        </label>
+
+                        <textarea
+                            id="labResult"
+                            rows="3"
+                            placeholder="Enter laboratory result..."></textarea>
+                    </div>
+
+                    <div class="full-field">
+                        <label for="labReferenceRange">
+                            Reference Range
+                        </label>
+
+                        <input
+                            type="text"
+                            id="labReferenceRange"
+                            placeholder="Enter applicable reference range">
+                    </div>
+
+                    <div class="full-field">
+                        <label for="labNotes">
+                            Additional Notes
+                        </label>
+
+                        <textarea
+                            id="labNotes"
+                            rows="3"
+                            placeholder="Additional laboratory notes..."></textarea>
+                    </div>
+
+                </div>
+
+                <div style="display:flex; gap:12px; margin-top:20px;">
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                        id="saveLab">
+
+                        Save Test Request
+
+                    </button>
+
+                    <button
+                        type="reset"
+                        class="btn"
+                        id="resetLab">
+
+                        Reset
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- LABORATORY RECORDS -->
+        <section class="panel">
+
+            <div class="panel-header">
+
+                <div>
+                    <h3>Laboratory Records</h3>
+                    <p>View and manage laboratory test requests.</p>
+                </div>
+
+            </div>
+
+            <!-- SEARCH AND FILTERS -->
+            <div class="form-grid" style="margin-bottom:20px;">
+
+                <div>
+                    <label for="labSearch">
+                        Search Tests
+                    </label>
+
+                    <input
+                        type="search"
+                        id="labSearch"
+                        placeholder="Search patient or test...">
+                </div>
+
+                <div>
+                    <label for="labStatusFilter">
+                        Filter by Status
+                    </label>
+
+                    <select id="labStatusFilter">
+
+                        <option value="">All Statuses</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Sample Collected">Sample Collected</option>
+                        <option value="Processing">Processing</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Cancelled">Cancelled</option>
+
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- TABLE -->
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Test Name</th>
+                            <th>Category</th>
+                            <th>Sample</th>
+                            <th>Date Requested</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="labTableBody">
+
+                        <tr>
+                            <td colspan="7" style="text-align:center;">
+                                Loading laboratory records...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            © 2026 ClinicCare. All rights reserved.
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- JAVASCRIPT -->
+<script>
+    alert("Laboratory HTML scripts are running!");
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-client.js"></script><script src="./auth-guard.js"></script><script src="./dashboard.js"></script><script src="./logout.js"></script><script
+    src="./laboratory.js?v=3"
+    onload="alert('Laboratory JavaScript loaded successfully!')"
+    onerror="alert('ERROR: laboratory.js could not load!')">
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  <script src="./supabase-client.js"></script>  <script src="./auth-guard.js"></script>  <script src="./dashboard.js"></script>  <script src="./logout.js"></script>  <script src="./laboratory.js?v=2"></script>  </body>  
+</html>
+    </body>
+</html>
