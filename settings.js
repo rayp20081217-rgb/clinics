@@ -345,3 +345,406 @@ document.addEventListener("DOMContentLoaded", async () => {
     // END OF PART 1
     // PART 2 CONTINUES STAFF MANAGEMENT
     // ==========================================
+        // ==========================================
+    // 8. LOAD STAFF RECORDS
+    // ==========================================
+
+    async function loadStaff() {
+
+        if (!isAdmin()) return;
+
+        showMessage(
+            staffTableMessage,
+            "Loading staff records..."
+        );
+
+        const { data, error } = await supabase
+            .from("staff")
+            .select(`
+                id,
+                full_name,
+                email,
+                phone,
+                role,
+                department,
+                job_title,
+                is_active,
+                created_at,
+                updated_at
+            `)
+            .order("created_at", { ascending: false });
+
+        if (error) {
+
+            console.error("Staff loading error:", error);
+
+            showMessage(
+                staffTableMessage,
+                "Unable to load staff records: " + error.message,
+                true
+            );
+
+            return;
+        }
+
+        staffRecords = data || [];
+
+        updateStaffStatistics();
+
+        renderStaffTable();
+
+        showMessage(
+            staffTableMessage,
+            staffRecords.length + " staff record(s) loaded."
+        );
+    }
+
+
+    // ==========================================
+    // 9. STAFF STATISTICS
+    // ==========================================
+
+    function updateStaffStatistics() {
+
+        const total = staffRecords.length;
+
+        const active = staffRecords.filter(
+            staff => staff.is_active === true
+        ).length;
+
+        const inactive = staffRecords.filter(
+            staff => staff.is_active === false
+        ).length;
+
+        const admins = staffRecords.filter(
+            staff => staff.role === "admin"
+        ).length;
+
+        getElement("totalStaff").textContent = total;
+
+        getElement("activeStaff").textContent = active;
+
+        getElement("inactiveStaff").textContent = inactive;
+
+        getElement("adminStaff").textContent = admins;
+    }
+
+
+    // ==========================================
+    // 10. RENDER STAFF TABLE
+    // ==========================================
+
+    function renderStaffTable() {
+
+        const search = getElement("staffSearch")
+            .value
+            .trim()
+            .toLowerCase();
+
+        const statusFilter = getElement("staffStatusFilter").value;
+
+        const filteredStaff = staffRecords.filter(staff => {
+
+            const matchesSearch =
+                (staff.full_name || "").toLowerCase().includes(search) ||
+                (staff.email || "").toLowerCase().includes(search) ||
+                (staff.department || "").toLowerCase().includes(search);
+
+            const matchesStatus =
+                statusFilter === "" ||
+                String(staff.is_active) === statusFilter;
+
+            return matchesSearch && matchesStatus;
+        });
+
+        if (!filteredStaff.length) {
+
+            staffTableBody.innerHTML = `
+                <tr>
+                    <td colspan="6">
+                        No staff records found.
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        staffTableBody.innerHTML = filteredStaff.map(staff => {
+
+            const statusClass = staff.is_active
+                ? "active"
+                : "inactive";
+
+            const statusText = staff.is_active
+                ? "Active"
+                : "Inactive";
+
+            const actionLabel = staff.is_active
+                ? "Deactivate"
+                : "Activate";
+
+            const actionClass = staff.is_active
+                ? "btn"
+                : "btn-primary";
+
+            return `
+                <tr>
+
+                    <td>
+                        <strong>${escapeHTML(staff.full_name)}</strong>
+                        <br>
+                        <small>${escapeHTML(staff.job_title || "Staff")}</small>
+                    </td>
+
+                    <td>${escapeHTML(staff.email || "Not provided")}</td>
+
+                    <td>${escapeHTML(formatRole(staff.role))}</td>
+
+                    <td>${escapeHTML(staff.department || "Not assigned")}</td>
+
+                    <td>
+                        <span class="staff-status ${statusClass}">
+                            ${statusText}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="staff-table-actions">
+
+                            <button
+                                type="button"
+                                class="btn"
+                                data-action="edit"
+                                data-id="${escapeHTML(staff.id)}">
+                                Edit
+                            </button>
+
+                            <button
+                                type="button"
+                                class="${actionClass}"
+                                data-action="status"
+                                data-id="${escapeHTML(staff.id)}">
+                                ${actionLabel}
+                            </button>
+
+                        </div>
+                    </td>
+
+                </tr>
+            `;
+
+        }).join("");
+    }
+
+
+    // ==========================================
+    // 11. OPEN STAFF EDIT FORM
+    // ==========================================
+
+    function openStaffForm(staff) {
+
+        if (!isAdmin()) return;
+
+        staffForm.reset();
+
+        getElement("staffRecordId").value = staff.id;
+
+        getElement("staffFullName").value =
+            staff.full_name || "";
+
+        getElement("staffEmail").value =
+            staff.email || "";
+
+        getElement("staffPhone").value =
+            staff.phone || "";
+
+        getElement("staffRole").value =
+            staff.role || "receptionist";
+
+        getElement("staffDepartment").value =
+            staff.department || "";
+
+        getElement("staffJobTitle").value =
+            staff.job_title || "";
+
+        getElement("staffFormTitle").textContent =
+            "Edit Staff Member";
+
+        showMessage(staffFormMessage, "");
+
+        staffFormSection.hidden = false;
+
+        staffFormSection.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+
+
+    // ==========================================
+    // 12. CLOSE STAFF EDIT FORM
+    // ==========================================
+
+    function closeStaffForm() {
+
+        staffForm.reset();
+
+        getElement("staffRecordId").value = "";
+
+        staffFormSection.hidden = true;
+
+        showMessage(staffFormMessage, "");
+    }
+
+
+    // ==========================================
+    // 13. SAVE STAFF CHANGES
+    // ==========================================
+
+    async function saveStaffChanges(event) {
+
+        event.preventDefault();
+
+        if (!isAdmin()) {
+
+            showMessage(
+                staffFormMessage,
+                "Only administrators can edit staff records.",
+                true
+            );
+
+            return;
+        }
+
+        const staffId = getElement("staffRecordId").value;
+
+        if (!staffId) {
+
+            showMessage(
+                staffFormMessage,
+                "Staff record ID is missing.",
+                true
+            );
+
+            return;
+        }
+
+        const staffMember = staffRecords.find(
+            staff => staff.id === staffId
+        );
+
+        if (!staffMember) {
+
+            showMessage(
+                staffFormMessage,
+                "Staff member could not be found.",
+                true
+            );
+
+            return;
+        }
+
+        const fullName = getElement("staffFullName").value.trim();
+
+        if (!fullName) {
+
+            showMessage(
+                staffFormMessage,
+                "Please enter the staff member's name.",
+                true
+            );
+
+            return;
+        }
+
+        const newRole = getElement("staffRole").value;
+
+        const allowedRoles = [
+            "admin",
+            "doctor",
+            "nurse",
+            "receptionist"
+        ];
+
+        if (!allowedRoles.includes(newRole)) {
+
+            showMessage(
+                staffFormMessage,
+                "Invalid staff role selected.",
+                true
+            );
+
+            return;
+        }
+
+        if (
+            staffMember.id === currentUser.id &&
+            newRole !== "admin"
+        ) {
+
+            showMessage(
+                staffFormMessage,
+                "You cannot remove your own administrator role here.",
+                true
+            );
+
+            return;
+        }
+
+        const saveButton = getElement("saveStaff");
+
+        const updates = {
+
+            full_name: fullName,
+
+            phone: getElement("staffPhone").value.trim() || null,
+
+            role: newRole,
+
+            department:
+                getElement("staffDepartment").value.trim() || null,
+
+            job_title:
+                getElement("staffJobTitle").value.trim() || null,
+
+            updated_at: new Date().toISOString()
+        };
+
+        setButtonLoading(saveButton, true);
+
+        const { error } = await supabase
+            .from("staff")
+            .update(updates)
+            .eq("id", staffId);
+
+        setButtonLoading(saveButton, false);
+
+        if (error) {
+
+            console.error("Staff update error:", error);
+
+            showMessage(
+                staffFormMessage,
+                "Unable to update staff: " + error.message,
+                true
+            );
+
+            return;
+        }
+
+        closeStaffForm();
+
+        await loadStaff();
+
+        showMessage(
+            staffTableMessage,
+            "Staff information updated successfully."
+        );
+    }
+
+
+    // ==========================================
+    // END OF PART 2
+    // PART 3 COMPLETES THE FILE
+    // ==========================================
