@@ -768,3 +768,210 @@ document.addEventListener("DOMContentLoaded", async () => {
     // END OF PART 2
     // PART 3 COMPLETES THE FILE
     // ==========================================
+    // ==========================================
+// 8. ACTIVATE / DEACTIVATE STAFF
+// ==========================================
+
+async function toggleStaffStatus(staffId) {
+    if (!isAdmin()) {
+        alert("Only administrators can change staff status.");
+        return;
+    }
+
+    const staffMember = staffRecords.find(
+        member => member.id === staffId
+    );
+
+    if (!staffMember) {
+        alert("Staff member not found.");
+        return;
+    }
+
+    // Prevent an administrator from deactivating themselves.
+    if (staffMember.id === currentUser.id) {
+        alert("You cannot deactivate your own account.");
+        return;
+    }
+
+    const newStatus = !staffMember.is_active;
+
+    // Prevent deactivation of the last active administrator.
+    if (
+        staffMember.role === "admin" &&
+        staffMember.is_active &&
+        !newStatus
+    ) {
+        const activeAdmins = staffRecords.filter(
+            member =>
+                member.role === "admin" &&
+                member.is_active
+        );
+
+        if (activeAdmins.length <= 1) {
+            alert("You cannot deactivate the last active administrator.");
+            return;
+        }
+    }
+
+    const action = newStatus ? "activate" : "deactivate";
+
+    if (!confirm(`Are you sure you want to ${action} ${staffMember.full_name}?`)) {
+        return;
+    }
+
+    try {
+        const { error } = await supabase.rpc(
+            "set_staff_status",
+            {
+                target_staff_id: staffMember.id,
+                new_status: newStatus
+            }
+        );
+
+        if (error) throw error;
+
+        alert(`Staff account successfully ${action}d.`);
+        await loadStaff();
+
+    } catch (error) {
+        console.error("Staff status error:", error);
+        alert("Unable to update staff status: " + error.message);
+    }
+}
+
+
+// ==========================================
+// 9. STAFF TABLE BUTTON ACTIONS
+// ==========================================
+
+staffTableBody.addEventListener("click", async event => {
+    const button = event.target.closest("button[data-action]");
+
+    if (!button) return;
+
+    const staffId = button.dataset.id;
+    const action = button.dataset.action;
+
+    if (action === "edit") {
+        const staffMember = staffRecords.find(
+            member => member.id === staffId
+        );
+
+        if (staffMember) {
+            openStaffForm(staffMember);
+        }
+    }
+
+    if (action === "status") {
+        await toggleStaffStatus(staffId);
+    }
+});
+
+
+// ==========================================
+// 10. SETTINGS TABS
+// ==========================================
+
+document.querySelectorAll("[data-tab]").forEach(tab => {
+    tab.addEventListener("click", async () => {
+        const target = tab.dataset.tab;
+
+        document.querySelectorAll("[data-tab]").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        document.querySelectorAll(".tab-panel").forEach(panel => {
+            panel.hidden = true;
+        });
+
+        tab.classList.add("active");
+
+        const targetPanel = getElement(target);
+
+        if (targetPanel) {
+            targetPanel.hidden = false;
+        }
+
+        if (target === "staffManagement" && isAdmin()) {
+            await loadStaff();
+        }
+    });
+});
+
+
+// ==========================================
+// 11. STAFF SEARCH AND FILTER
+// ==========================================
+
+getElement("staffSearch").addEventListener("input", renderStaffTable);
+
+getElement("staffStatusFilter").addEventListener(
+    "change",
+    renderStaffTable
+);
+
+getElement("refreshStaff").addEventListener("click", loadStaff);
+
+
+// ==========================================
+// 12. STAFF FORM EVENTS
+// ==========================================
+
+getElement("staffForm").addEventListener(
+    "submit",
+    saveStaffChanges
+);
+
+getElement("closeStaffForm").addEventListener(
+    "click",
+    closeStaffForm
+);
+
+getElement("cancelStaffEdit").addEventListener(
+    "click",
+    closeStaffForm
+);
+
+
+// ==========================================
+// 13. CLINIC SETTINGS FORM EVENTS
+// ==========================================
+
+getElement("clinicSettingsForm").addEventListener(
+    "submit",
+    saveClinicSettings
+);
+
+getElement("clinicSettingsForm").addEventListener(
+    "reset",
+    () => {
+        setTimeout(loadClinicSettings, 0);
+    }
+);
+
+
+// ==========================================
+// 14. INITIALIZE SETTINGS PAGE
+// ==========================================
+
+async function initializeSettings() {
+    const authenticated = await initializeUser();
+
+    if (!authenticated) {
+        return;
+    }
+
+    configurePermissions();
+
+    await loadClinicSettings();
+
+    if (isAdmin()) {
+        await loadStaff();
+    }
+
+    console.log("ClinicCare Settings module initialized.");
+}
+
+await initializeSettings();
+
+});
