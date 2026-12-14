@@ -742,6 +742,26 @@ document.addEventListener("DOMContentLoaded", async () => {
             "Staff information updated successfully."
         );
     }
+    if (
+    staffMember.role === "admin" &&
+    staffMember.is_active &&
+    newRole !== "admin"
+) {
+    const activeAdmins = staffRecords.filter(
+        member =>
+            member.role === "admin" &&
+            member.is_active
+    );
+
+    if (activeAdmins.length <= 1) {
+        showMessage(
+            staffFormMessage,
+            "You cannot remove the last active administrator.",
+            true
+        );
+        return;
+    }
+            }
 
 
     // ==========================================
