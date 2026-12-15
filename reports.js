@@ -204,3 +204,449 @@ async function initializeUser() {
 // ==========================================
 // PART 2 CONTINUES BELOW
 // ==========================================
+    // ==========================================
+// 10. LOAD REPORT DATA
+// ==========================================
+
+async function loadReportData() {
+    showReportMessage("Loading clinic report data...");
+
+    try {
+        const [
+            patientsResult,
+            appointmentsResult,
+            medicinesResult,
+            laboratoryResult,
+            invoicesResult,
+            paymentsResult
+        ] = await Promise.all([
+            supabase.from("patients").select("*"),
+            supabase.from("appointments").select("*"),
+            supabase.from("medicines").select("*"),
+            supabase.from("lab_tests").select("*"),
+            supabase.from("billing_invoices").select("*"),
+            supabase.from("billing_payments").select("*")
+        ]);
+
+        const results = [
+            patientsResult,
+            appointmentsResult,
+            medicinesResult,
+            laboratoryResult,
+            invoicesResult,
+            paymentsResult
+        ];
+
+        const failed = results.find(result => result.error);
+
+        if (failed) {
+            throw failed.error;
+        }
+
+        reportData.patients = patientsResult.data || [];
+        reportData.appointments = appointmentsResult.data || [];
+        reportData.medicines = medicinesResult.data || [];
+        reportData.laboratory = laboratoryResult.data || [];
+        reportData.invoices = invoicesResult.data || [];
+        reportData.payments = paymentsResult.data || [];
+
+        showReportMessage("Report data loaded successfully.");
+
+    } catch (error) {
+        console.error("Report data loading error:", error);
+
+        showReportMessage(
+            "Unable to load reports: " + error.message,
+            true
+        );
+
+        throw error;
+    }
+}
+
+
+// ==========================================
+// 11. FILTER DATA BY DATE
+// ==========================================
+
+function filterByDate(records, dateField, range) {
+    return records.filter(record =>
+        isWithinDateRange(record[dateField], range)
+    );
+}
+
+
+// ==========================================
+// 12. GET PATIENT NAME
+// ==========================================
+
+function getPatientName(patientId) {
+    const patient = reportData.patients.find(
+        item => String(item.id) === String(patientId)
+    );
+
+    return patient?.full_name || "Unknown patient";
+}
+
+
+// ==========================================
+// 13. GENERATE REPORT STATISTICS
+// ==========================================
+
+function updateReportStatistics(data) {
+    getElement("reportTotalPatients").textContent =
+        data.patients.length;
+
+    getElement("reportTotalAppointments").textContent =
+        data.appointments.length;
+
+    getElement("reportTotalLabTests").textContent =
+        data.laboratory.length;
+
+    getElement("reportTotalMedicines").textContent =
+        reportData.medicines.length;
+
+    getElement("reportTotalInvoices").textContent =
+        data.invoices.length;
+
+    const totalPayments = data.payments.reduce(
+        (total, payment) =>
+            total + Number(payment.amount || 0),
+        0
+    );
+
+    getElement("reportTotalPayments").textContent =
+        formatCurrency(totalPayments);
+}
+
+
+// ==========================================
+// 14. OVERVIEW REPORT
+// ==========================================
+
+function renderOverview(data) {
+    const body = getElement("overviewTableBody");
+
+    const rows = [
+        {
+            category: "Patients",
+            total: data.patients.length,
+            description: "Patients registered during the selected period."
+        },
+        {
+            category: "Appointments",
+            total: data.appointments.length,
+            description: "Appointments scheduled during the selected period."
+        },
+        {
+            category: "Pharmacy",
+            total: reportData.medicines.length,
+            description: "Current medicine records in the inventory."
+        },
+        {
+            category: "Laboratory",
+            total: data.laboratory.length,
+            description: "Laboratory tests requested during the selected period."
+        },
+        {
+            category: "Invoices",
+            total: data.invoices.length,
+            description: "Invoices issued during the selected period."
+        },
+        {
+            category: "Payments",
+            total: data.payments.length,
+            description: "Payments recorded during the selected period."
+        }
+    ];
+
+    body.innerHTML = rows.map(row => `
+        <tr>
+            <td>${escapeHTML(row.category)}</td>
+            <td>${row.total}</td>
+            <td>${escapeHTML(row.description)}</td>
+        </tr>
+    `).join("");
+}
+
+
+// ==========================================
+// 15. PATIENT REPORT
+// ==========================================
+
+function renderPatientsReport(data) {
+    const body = getElement("patientsReportBody");
+
+    if (!data.patients.length) {
+        body.innerHTML = `
+            <tr>
+                <td colspan="4" class="empty-report">
+                    No patient records found for this period.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    body.innerHTML = data.patients.map(patient => `
+        <tr>
+            <td>${escapeHTML(patient.patient_number || "—")}</td>
+            <td>${escapeHTML(patient.full_name || "—")}</td>
+            <td>${escapeHTML(patient.gender || "—")}</td>
+            <td>
+                ${escapeHTML(
+                    patient.created_at
+                        ? new Date(patient.created_at).toLocaleDateString()
+                        : "—"
+                )}
+            </td>
+        </tr>
+    `).join("");
+}
+
+
+// ==========================================
+// 16. APPOINTMENT REPORT
+// ==========================================
+
+function renderAppointmentsReport(data) {
+    const body = getElement("appointmentsReportBody");
+
+    if (!data.appointments.length) {
+        body.innerHTML = `
+            <tr>
+                <td colspan="5" class="empty-report">
+                    No appointments found for this period.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    body.innerHTML = data.appointments.map(appointment => `
+        <tr>
+            <td>
+                ${escapeHTML(getPatientName(appointment.patient_id))}
+            </td>
+
+            <td>
+                ${escapeHTML(appointment.appointment_date || "—")}
+            </td>
+
+            <td>
+                ${escapeHTML(appointment.appointment_time || "—")}
+            </td>
+
+            <td>
+                ${escapeHTML(appointment.reason || "—")}
+            </td>
+
+            <td>
+                ${escapeHTML(appointment.status || "—")}
+            </td>
+        </tr>
+    `).join("");
+}
+
+
+// ==========================================
+// 17. PHARMACY REPORT
+// ==========================================
+
+function renderPharmacyReport() {
+    const body = getElement("pharmacyReportBody");
+
+    if (!reportData.medicines.length) {
+        body.innerHTML = `
+            <tr>
+                <td colspan="6" class="empty-report">
+                    No medicine records found.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    body.innerHTML = reportData.medicines.map(medicine => `
+        <tr>
+            <td>${escapeHTML(medicine.medicine_code || "—")}</td>
+            <td>${escapeHTML(medicine.medicine_name || "—")}</td>
+            <td>${escapeHTML(medicine.category || "—")}</td>
+            <td>${Number(medicine.quantity) || 0}</td>
+            <td>${Number(medicine.reorder_level) || 0}</td>
+            <td>${escapeHTML(medicine.expiry_date || "—")}</td>
+        </tr>
+    `).join("");
+}
+
+
+// ==========================================
+// 18. LABORATORY REPORT
+// ==========================================
+
+function renderLaboratoryReport(data) {
+    const body = getElement("laboratoryReportBody");
+
+    if (!data.laboratory.length) {
+        body.innerHTML = `
+            <tr>
+                <td colspan="5" class="empty-report">
+                    No laboratory records found for this period.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    body.innerHTML = data.laboratory.map(test => `
+        <tr>
+            <td>
+                ${escapeHTML(getPatientName(test.patient_id))}
+            </td>
+
+            <td>${escapeHTML(test.test_name || "—")}</td>
+
+            <td>${escapeHTML(test.category || "—")}</td>
+
+            <td>${escapeHTML(test.request_date || "—")}</td>
+
+            <td>${escapeHTML(test.status || "—")}</td>
+        </tr>
+    `).join("");
+}
+
+
+// ==========================================
+// 19. BILLING REPORT
+// ==========================================
+
+function renderBillingReport(data) {
+    const body = getElement("billingReportBody");
+
+    if (!data.invoices.length) {
+        body.innerHTML = `
+            <tr>
+                <td colspan="5" class="empty-report">
+                    No invoices found for this period.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    body.innerHTML = data.invoices.map(invoice => `
+        <tr>
+            <td>${escapeHTML(invoice.invoice_number || "—")}</td>
+
+            <td>
+                ${escapeHTML(getPatientName(invoice.patient_id))}
+            </td>
+
+            <td>${escapeHTML(invoice.invoice_date || "—")}</td>
+
+            <td>
+                ${escapeHTML(
+                    formatCurrency(
+                        invoice.grand_total ??
+                        invoice.total_amount ??
+                        0
+                    )
+                )}
+            </td>
+
+            <td>${escapeHTML(invoice.status || "—")}</td>
+        </tr>
+    `).join("");
+}
+
+
+// ==========================================
+// 20. PREPARE FILTERED REPORTS
+// ==========================================
+
+async function generateReport() {
+    try {
+        const range = getReportDateRange();
+
+        const category = getElement("reportType").value;
+
+        const dateFilteredData = {
+            patients: filterByDate(
+                reportData.patients,
+                "created_at",
+                range
+            ),
+
+            appointments: filterByDate(
+                reportData.appointments,
+                "appointment_date",
+                range
+            ),
+
+            medicines: reportData.medicines,
+
+            laboratory: filterByDate(
+                reportData.laboratory,
+                "request_date",
+                range
+            ),
+
+            invoices: filterByDate(
+                reportData.invoices,
+                "invoice_date",
+                range
+            ),
+
+            payments: filterByDate(
+                reportData.payments,
+                "payment_date",
+                range
+            )
+        };
+
+        updateReportStatistics(dateFilteredData);
+
+        renderOverview(dateFilteredData);
+        renderPatientsReport(dateFilteredData);
+        renderAppointmentsReport(dateFilteredData);
+        renderPharmacyReport();
+        renderLaboratoryReport(dateFilteredData);
+        renderBillingReport(dateFilteredData);
+
+        document.querySelectorAll("[data-report-tab]").forEach(tab => {
+            const tabCategory = tab.dataset.reportTab;
+
+            tab.hidden =
+                category !== "all" &&
+                category !== tabCategory &&
+                tabCategory !== "overview";
+        });
+
+        document.querySelectorAll(".report-panel").forEach(panel => {
+            const shouldShow =
+                category === "all" ||
+                panel.id === category ||
+                panel.id === "overview";
+
+            panel.classList.toggle("active", shouldShow);
+        });
+
+        document.querySelectorAll("[data-report-tab]").forEach(tab => {
+            tab.classList.toggle(
+                "active",
+                tab.dataset.reportTab === "overview"
+            );
+        });
+
+        showReportMessage(
+            `Reports generated for ${range.startDate} to ${range.endDate}.`
+        );
+
+    } catch (error) {
+        console.error("Report generation error:", error);
+
+        showReportMessage(error.message, true);
+    }
+}
+
+// PART 3 CONTINUES BELOW
