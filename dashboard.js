@@ -1,63 +1,170 @@
 // ============================================
-// CLINICCARE DASHBOARD PROFILE
-// ============================================
-
-document.addEventListener("clinicCareAuthenticated", (event) => {
-    const staff = event.detail;
-
-    const name = staff.full_name || "Staff Member";
-    const role = staff.role || "Staff";
-
-    // Generate initials
-    const initials = name
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map(word => word[0])
-        .join("")
-        .toUpperCase();
-
-    const staffName = document.getElementById("staffName");
-    const staffRole = document.getElementById("staffRole");
-    const staffAvatar = document.getElementById("staffAvatar");
-    const topAvatar = document.getElementById("topAvatar");
-
-    if (staffName) staffName.textContent = name;
-    if (staffRole) staffRole.textContent = role.replace(/_/g, " ");
-    if (staffAvatar) staffAvatar.textContent = initials;
-    if (topAvatar) topAvatar.textContent = initials;
-});
-// ============================================
-// CLINICCARE - LOGOUT SYSTEM
+// CLINICCARE DASHBOARD
+// PROFILE, LOGOUT AND CORE FUNCTIONS
 // ============================================
 
 document.addEventListener("DOMContentLoaded", () => {
-    const supabase = window.clinicCareSupabase;
-    const logoutBtn = document.getElementById("logoutBtn");
 
-    if (!supabase || !logoutBtn) {
-        console.error("Supabase or logout button missing.");
+    "use strict";
+
+    const supabase = window.clinicCareSupabase;
+
+    if (!supabase) {
+        console.error("ClinicCare Supabase connection missing.");
         return;
     }
 
-    logoutBtn.addEventListener("click", async () => {
-        logoutBtn.disabled = true;
-        logoutBtn.textContent = "Signing out...";
+    // ============================================
+    // 1. DASHBOARD ELEMENTS
+    // ============================================
 
-        try {
-            const { error } = await supabase.auth.signOut();
+    const elements = {
+        staffName: document.getElementById("staffName"),
+        staffRole: document.getElementById("staffRole"),
+        staffAvatar: document.getElementById("staffAvatar"),
+        topAvatar: document.getElementById("topAvatar"),
 
-            if (error) throw error;
+        totalPatients: document.getElementById("totalPatients"),
+        totalAppointments: document.getElementById("totalAppointments"),
+        totalStock: document.getElementById("totalStock"),
+        totalPayments: document.getElementById("totalPayments"),
 
-            window.location.replace("index.html");
+        logoutBtn: document.getElementById("logoutBtn"),
 
-        } catch (error) {
-            console.error("Logout error:", error);
+        notificationButton: document.getElementById("notificationButton"),
+        notificationPanel: document.getElementById("notificationPanel"),
+        notificationCount: document.getElementById("notificationCount"),
+        notificationList: document.getElementById("notificationList"),
+        closeNotifications: document.getElementById("closeNotifications"),
+        markAllRead: document.getElementById("markAllNotificationsRead")
+    };
 
-            alert("Sign out failed. Please try again.");
+    let currentStaffId = null;
+    let notifications = [];
 
-            logoutBtn.disabled = false;
-            logoutBtn.textContent = "↪ Sign out";
+    // ============================================
+    // 2. GENERAL HELPERS
+    // ============================================
+
+    function formatNumber(value) {
+        return Number(value || 0).toLocaleString("en-UG");
+    }
+
+    function formatCurrency(value) {
+        return Number(value || 0).toLocaleString("en-UG", {
+            style: "currency",
+            currency: "UGX",
+            maximumFractionDigits: 0
+        });
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+    }
+
+    function setText(element, value) {
+        if (element) {
+            element.textContent = value;
         }
-    });
-});
+    }
+
+    function showDashboardError(message) {
+        console.error("ClinicCare Dashboard:", message);
+    }
+
+    // ============================================
+    // 3. STAFF PROFILE
+    // ============================================
+
+    function initializeStaffProfile(staff) {
+
+        if (!staff) return;
+
+        currentStaffId = staff.id || null;
+
+        const name = staff.full_name || "Staff Member";
+        const role = staff.role || "Staff";
+
+        const initials = name
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(word => word[0])
+            .join("")
+            .toUpperCase();
+
+        setText(elements.staffName, name);
+
+        setText(
+            elements.staffRole,
+            role.replace(/_/g, " ")
+        );
+
+        setText(elements.staffAvatar, initials);
+        setText(elements.topAvatar, initials);
+    }
+
+    document.addEventListener(
+        "clinicCareAuthenticated",
+        event => {
+            initializeStaffProfile(event.detail);
+            initializeDashboard();
+        }
+    );
+
+    // ============================================
+    // 4. LOGOUT SYSTEM
+    // ============================================
+
+    if (elements.logoutBtn) {
+
+        elements.logoutBtn.addEventListener("click", async () => {
+
+            elements.logoutBtn.disabled = true;
+            elements.logoutBtn.textContent = "Signing out...";
+
+            try {
+
+                const { error } = await supabase.auth.signOut();
+
+                if (error) throw error;
+
+                window.location.replace("index.html");
+
+            } catch (error) {
+
+                showDashboardError(error.message);
+
+                alert("Sign out failed. Please try again.");
+
+                elements.logoutBtn.disabled = false;
+                elements.logoutBtn.textContent = "↪ Sign out";
+            }
+
+        });
+
+    }
+
+    // ============================================
+    // 5. DASHBOARD INITIALIZATION
+    // ============================================
+
+    async function initializeDashboard() {
+
+        console.log("ClinicCare Dashboard initialized.");
+
+        await loadDashboardStatistics();
+
+        // Notifications will be initialized in Part 3.
+
+    }
+
+    // ============================================
+    // PART 2 WILL CONTINUE HERE
+    // ============================================
