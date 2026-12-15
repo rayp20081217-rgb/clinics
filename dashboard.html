@@ -1,5 +1,4 @@
-<!DOCTYPE html><html lang="en">
-<head>
+<!DOCTYPE html><html lang="en"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#146c43">
@@ -8,7 +7,9 @@
 <link rel="stylesheet" href="style.css">
 
 <style>
-    /* NOTIFICATION CENTRE */
+    /* ==================================
+       DASHBOARD NOTIFICATION CENTRE
+    ================================== */
 
     .notification-wrapper {
         position: relative;
@@ -102,10 +103,6 @@
         border-bottom: 1px solid var(--line);
     }
 
-    .notification-item:last-child {
-        border-bottom: none;
-    }
-
     .notification-icon {
         width: 34px;
         height: 34px;
@@ -155,7 +152,22 @@
         cursor: pointer;
     }
 
-    @media(max-width: 480px) {
+    /* ==================================
+       DASHBOARD STATISTICS
+    ================================== */
+
+    .stat-card strong {
+        display: block;
+        font-size: 27px;
+        margin: 10px 0 5px;
+        overflow-wrap: anywhere;
+    }
+
+    /* ==================================
+       RESPONSIVE DESIGN
+    ================================== */
+
+    @media (max-width: 480px) {
         .notification-panel {
             right: -55px;
         }
@@ -166,7 +178,10 @@
     }
 </style>
 
-</head><body><div class="app-layout"><!-- SIDEBAR -->
+</head><body><div class="app-layout"><!-- ==================================
+     SIDEBAR
+================================== -->
+
 <aside class="sidebar">
 
     <a class="brand" href="dashboard.html">
@@ -228,18 +243,25 @@
             Settings
         </a>
 
-        <button type="button" class="nav-link logout-link" id="logoutBtn">
+        <button
+            type="button"
+            class="nav-link logout-link"
+            id="logoutBtn"
+        >
             ↪ Sign out
         </button>
 
     </nav>
 
-    <!-- SIDEBAR FOOTER -->
+    <!-- STAFF PROFILE -->
+
     <div class="sidebar-bottom">
 
         <div class="user-mini">
 
-            <div class="avatar" id="staffAvatar">ST</div>
+            <div class="avatar" id="staffAvatar">
+                ST
+            </div>
 
             <div>
                 <strong id="staffName">Loading...</strong>
@@ -252,10 +274,16 @@
 
 </aside>
 
-<!-- MAIN AREA -->
+
+<!-- ==================================
+     MAIN DASHBOARD
+================================== -->
+
 <main class="main-area">
 
+
     <!-- TOP BAR -->
+
     <header class="topbar">
 
         <div>
@@ -270,7 +298,9 @@
                 System interface
             </span>
 
+
             <!-- NOTIFICATION CENTRE -->
+
             <div class="notification-wrapper">
 
                 <button
@@ -281,6 +311,7 @@
                     aria-expanded="false"
                     aria-controls="notificationPanel"
                 >
+
                     ♧
 
                     <span
@@ -290,6 +321,9 @@
                     >0</span>
 
                 </button>
+
+
+                <!-- NOTIFICATION PANEL -->
 
                 <div
                     class="notification-panel"
@@ -312,6 +346,7 @@
 
                     </div>
 
+
                     <div
                         class="notification-list"
                         id="notificationList"
@@ -323,6 +358,7 @@
                         </div>
 
                     </div>
+
 
                     <div class="notification-footer">
 
@@ -339,73 +375,150 @@
 
             </div>
 
-            <div class="avatar" id="topAvatar">ST</div>
+
+            <!-- TOP AVATAR -->
+
+            <div class="avatar" id="topAvatar">
+                ST
+            </div>
 
         </div>
 
     </header>
 
-    <!-- PAGE HEADING -->
+
+    <!-- ==================================
+         PAGE HEADING
+    ================================== -->
+
     <section class="page-heading">
 
         <div>
             <h1>Dashboard</h1>
-            <p>A clear overview of your clinic's daily activities.</p>
+
+            <p>
+                A clear overview of your clinic's daily activities.
+            </p>
         </div>
 
     </section>
 
-    <!-- STATISTICS -->
+
+    <!-- ==================================
+         DASHBOARD STATISTICS
+    ================================== -->
+
     <section class="stats-grid">
 
-        <article class="stat-card">
-            <span class="stat-label">Registered patients</span>
-            <strong>—</strong>
-            <small>Patient records</small>
-        </article>
+
+        <!-- TOTAL PATIENTS -->
 
         <article class="stat-card">
-            <span class="stat-label">Today's appointments</span>
-            <strong>—</strong>
-            <small>Scheduled visits</small>
+
+            <span class="stat-label">
+                Total Patients
+            </span>
+
+            <strong id="totalPatients">—</strong>
+
+            <small>
+                Registered patients
+            </small>
+
         </article>
 
-        <article class="stat-card">
-            <span class="stat-label">Waiting patients</span>
-            <strong>—</strong>
-            <small>Awaiting attention</small>
-        </article>
+
+        <!-- TOTAL APPOINTMENTS -->
 
         <article class="stat-card">
-            <span class="stat-label">Low-stock medicines</span>
-            <strong>—</strong>
-            <small>Inventory alerts</small>
+
+            <span class="stat-label">
+                Total Appointments
+            </span>
+
+            <strong id="totalAppointments">—</strong>
+
+            <small>
+                All recorded appointments
+            </small>
+
         </article>
+
+
+        <!-- TOTAL STOCK -->
+
+        <article class="stat-card">
+
+            <span class="stat-label">
+                Total Stock
+            </span>
+
+            <strong id="totalStock">—</strong>
+
+            <small>
+                Medicine units available
+            </small>
+
+        </article>
+
+
+        <!-- TOTAL PAYMENTS -->
+
+        <article class="stat-card">
+
+            <span class="stat-label">
+                Total Payments
+            </span>
+
+            <strong id="totalPayments">—</strong>
+
+            <small>
+                Total payments received (UGX)
+            </small>
+
+        </article>
+
 
     </section>
 
-    <!-- CONTENT -->
+
+    <!-- ==================================
+         DASHBOARD CONTENT
+    ================================== -->
+
     <section class="content-grid">
 
+
         <!-- CLINIC ACTIVITY -->
+
         <article class="panel panel-wide">
 
             <div class="panel-header">
 
                 <div>
-                    <h3>Clinic activity</h3>
-                    <p class="muted">Recent activity will appear here.</p>
+                    <h3>Clinic Activity</h3>
+
+                    <p class="muted">
+                        Recent clinic activity.
+                    </p>
                 </div>
 
-                <span class="tag">Overview</span>
+                <span class="tag">
+                    Overview
+                </span>
 
             </div>
 
+
             <div class="empty-state">
 
-                <div class="empty-icon">▦</div>
+                <div class="empty-icon">
+                    ▦
+                </div>
 
-                <strong>No activity to display yet</strong>
+                <strong>
+                    No activity to display yet
+                </strong>
 
                 <p>
                     Once records are added, your clinic activity
@@ -416,17 +529,23 @@
 
         </article>
 
+
         <!-- QUICK ACTIONS -->
+
         <article class="panel">
 
             <div class="panel-header">
 
                 <div>
-                    <h3>Quick actions</h3>
-                    <p class="muted">Common clinic tasks</p>
+                    <h3>Quick Actions</h3>
+
+                    <p class="muted">
+                        Common clinic tasks
+                    </p>
                 </div>
 
             </div>
+
 
             <div class="quick-actions">
 
@@ -454,14 +573,24 @@
 
         </article>
 
+
     </section>
 
-    <!-- FOOTER -->
+
+    <!-- ==================================
+         FOOTER
+    ================================== -->
+
     <footer class="footer">
+
         ClinicCare · Small Clinic Management System
+
     </footer>
+
 
 </main>
 
-</div><!-- SUPABASE & AUTHENTICATION --><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-client.js"></script><script src="auth-guard.js"></script><script src="dashboard.js"></script></body>
-          </html>
+</div><!-- ==================================
+     SUPABASE & AUTHENTICATION
+================================== --><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-client.js"></script><script src="auth-guard.js"></script><script src="dashboard.js"></script></body>
+                </html>
