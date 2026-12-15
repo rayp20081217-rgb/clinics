@@ -650,3 +650,238 @@ async function generateReport() {
 }
 
 // PART 3 CONTINUES BELOW
+    // ==========================================
+// 21. CSV VALUE FORMATTER
+// ==========================================
+
+function csvEscape(value) {
+    const text = String(value ?? "");
+
+    return `"${text.replace(/"/g, '""')}"`;
+}
+
+
+// ==========================================
+// 22. EXPORT TABLE TO CSV
+// ==========================================
+
+function exportTableToCSV(tableId, fileName) {
+    const table = getElement(tableId);
+
+    if (!table) {
+        showReportMessage("Report table not found.", true);
+        return;
+    }
+
+    const rows = Array.from(table.querySelectorAll("tr"));
+
+    const csvContent = rows.map(row => {
+        const cells = Array.from(
+            row.querySelectorAll("th, td")
+        );
+
+        return cells.map(cell => {
+            return csvEscape(cell.innerText.trim());
+        }).join(",");
+    }).join("\n");
+
+    const blob = new Blob(
+        ["\uFEFF" + csvContent],
+        { type: "text/csv;charset=utf-8;" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = fileName;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+
+    showReportMessage("CSV report exported successfully.");
+}
+
+
+// ==========================================
+// 23. PRINT REPORTS
+// ==========================================
+
+function printReport() {
+    window.print();
+}
+
+
+// ==========================================
+// 24. REPORT TAB NAVIGATION
+// ==========================================
+
+function initializeReportTabs() {
+    document.querySelectorAll("[data-report-tab]").forEach(tab => {
+        tab.addEventListener("click", () => {
+            const target = tab.dataset.reportTab;
+
+            document.querySelectorAll("[data-report-tab]").forEach(item => {
+                item.classList.remove("active");
+            });
+
+            document.querySelectorAll(".report-panel").forEach(panel => {
+                panel.classList.remove("active");
+            });
+
+            tab.classList.add("active");
+
+            const panel = getElement(target);
+
+            if (panel) {
+                panel.classList.add("active");
+            }
+        });
+    });
+}
+
+
+// ==========================================
+// 25. REPORT BUTTON EVENTS
+// ==========================================
+
+function initializeReportButtons() {
+
+    // Generate report
+    getElement("generateReport").addEventListener(
+        "click",
+        generateReport
+    );
+
+    // Overview
+    getElement("exportOverview").addEventListener(
+        "click",
+        () => exportTableToCSV(
+            "overviewTableBody",
+            "ClinicCare-Overview-Report.csv"
+        )
+    );
+
+    getElement("printOverview").addEventListener(
+        "click",
+        printReport
+    );
+
+    // Patients
+    getElement("exportPatientsReport").addEventListener(
+        "click",
+        () => exportTableToCSV(
+            "patientsReportBody",
+            "ClinicCare-Patients-Report.csv"
+        )
+    );
+
+    getElement("printPatientsReport").addEventListener(
+        "click",
+        printReport
+    );
+
+    // Appointments
+    getElement("exportAppointmentsReport").addEventListener(
+        "click",
+        () => exportTableToCSV(
+            "appointmentsReportBody",
+            "ClinicCare-Appointments-Report.csv"
+        )
+    );
+
+    getElement("printAppointmentsReport").addEventListener(
+        "click",
+        printReport
+    );
+
+    // Pharmacy
+    getElement("exportPharmacyReport").addEventListener(
+        "click",
+        () => exportTableToCSV(
+            "pharmacyReportBody",
+            "ClinicCare-Pharmacy-Report.csv"
+        )
+    );
+
+    getElement("printPharmacyReport").addEventListener(
+        "click",
+        printReport
+    );
+
+    // Laboratory
+    getElement("exportLaboratoryReport").addEventListener(
+        "click",
+        () => exportTableToCSV(
+            "laboratoryReportBody",
+            "ClinicCare-Laboratory-Report.csv"
+        )
+    );
+
+    getElement("printLaboratoryReport").addEventListener(
+        "click",
+        printReport
+    );
+
+    // Billing
+    getElement("exportBillingReport").addEventListener(
+        "click",
+        () => exportTableToCSV(
+            "billingReportBody",
+            "ClinicCare-Billing-Report.csv"
+        )
+    );
+
+    getElement("printBillingReport").addEventListener(
+        "click",
+        printReport
+    );
+}
+
+
+// ==========================================
+// 26. INITIALIZE REPORTS MODULE
+// ==========================================
+
+async function initializeReports() {
+    try {
+        const authenticated = await initializeUser();
+
+        if (!authenticated) {
+            return;
+        }
+
+        initializeDateFilters();
+
+        initializeReportTabs();
+
+        initializeReportButtons();
+
+        await loadReportData();
+
+        await generateReport();
+
+        console.log(
+            "ClinicCare Reports & Analytics loaded successfully."
+        );
+
+    } catch (error) {
+        console.error(
+            "Reports module initialization failed:",
+            error
+        );
+
+        showReportMessage(
+            "Reports could not be initialized: " + error.message,
+            true
+        );
+    }
+}
+
+await initializeReports();
+
+});
