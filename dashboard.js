@@ -314,3 +314,525 @@ async function loadDashboardStatistics() {
 // ============================================
 // PART 3 WILL CONTINUE HERE
 // ============================================
+    // ============================================
+// 7. NOTIFICATION STORAGE
+// ============================================
+
+function getReadNotifications() {
+
+    try {
+
+        const key = "clinicCareReadNotifications_" +
+            (currentStaffId || "staff");
+
+        return JSON.parse(
+            localStorage.getItem(key) || "[]"
+        );
+
+    } catch (error) {
+
+        console.error("Notification storage error:", error);
+        return [];
+
+    }
+
+}
+
+function saveReadNotifications(ids) {
+
+    const key = "clinicCareReadNotifications_" +
+        (currentStaffId || "staff");
+
+    try {
+
+        localStorage.setItem(key, JSON.stringify(ids));
+
+    } catch (error) {
+
+        console.error("Could not save notifications:", error);
+
+    }
+
+}
+
+// ============================================
+// 8. NOTIFICATION HELPERS
+// ============================================
+
+function addNotification(id, title, message, icon) {
+
+    notifications.push({
+        id: String(id),
+        title,
+        message,
+        icon
+    });
+
+}
+
+function formatNotificationDate(value) {
+
+    if (!value) return "Date unavailable";
+
+    const date = new Date(value + "T00:00:00");
+
+    if (Number.isNaN(date.getTime())) {
+        return String(value);
+    }
+
+    return date.toLocaleDateString("en-UG", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
+
+}
+
+function getTodayString() {
+
+    const date = new Date();
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+
+}
+
+// ============================================
+// 9. LOAD NOTIFICATIONS FROM SUPABASE
+// ============================================
+
+async function loadNotifications() {
+
+    notifications = [];
+
+    if (!currentStaffId) {
+        renderNotifications();
+        return;
+    }
+
+    try {
+
+        const [
+            appointmentsResult,
+            medicinesResult,
+            laboratoryResult,
+            invoicesResult
+        ] = await Promise.all([
+
+            supabase
+                .from("appointments")
+                .select("id, appointment_date, status"),
+
+            supabase
+                .from("medicines")
+                .select("id, medicine_name, quantity, reorder_level, expiry_date"),
+
+            supabase
+                .from("lab_tests")
+                .select("id, test_name, status"),
+
+            supabase
+                .from("billing_invoices")
+                .select("id, invoice_number, status")
+
+        ]);
+
+        const today = getTodayString();
+
+        const futureDate = new Date();
+        futureDate.setDate(futureDate.getDate() + 30);
+
+        const expiryLimit = [
+            futureDate.getFullYear(),
+            String(futureDate.getMonth() + 1).padStart(2, "0"),
+            String(futureDate.getDate()).padStart(2, "0")
+        ].join("-");
+
+        // ====================================
+        // UPCOMING APPOINTMENTS
+        // ====================================
+
+        if (!appointmentsResult.error) {
+
+            const appointments =
+                appointmentsResult.data || [];
+
+            appointments.forEach(appointment => {
+
+                const date = appointment.appointment_date;
+
+                const status = String(
+                    appointment.status || ""
+                ).toLowerCase();
+
+                if (
+                    date &&
+                    date >= today &&
+                    !["cancelled", "completed"].includes(status)
+                ) {
+
+                    addNotification(
+                        "appointment_" + appointment.id,
+                        "Upcoming appointment",
+                        "An appointment is scheduled for " +
+                            formatNotificationDate(date) + ".",
+                        "▣"
+                    );
+
+                }
+
+            });
+
+        } else {
+
+            console.error(
+                "Appointment notification error:",
+                appointmentsResult.error.message
+            );
+
+        }
+
+        // ====================================
+        // LOW STOCK MEDICINES
+        // ====================================
+
+        if (!medicinesResult.error) {
+
+            const medicines = medicinesResult.data || [];
+
+            medicines.forEach(medicine => {
+
+                const quantity = Number(medicine.quantity || 0);
+                const reorderLevel = Number(
+                    medicine.reorder_level || 0
+                );
+
+                if (quantity <= reorderLevel) {
+
+                    addNotification(
+                        "low_stock_" + medicine.id,
+                        "Low medicine stock",
+                        (medicine.medicine_name || "Medicine") +
+                            " has only " + quantity +
+                            " units remaining.",
+                        "▤"
+                    );
+
+                }
+
+                // Medicine expiry warning
+                if (
+                    medicine.expiry_date &&
+                    medicine.expiry_date >= today &&
+                    medicine.expiry_date <= expiryLimit
+                ) {
+
+                    addNotification(
+                        "expiry_" + medicine.id,
+                        "Medicine approaching expiry",
+                        (medicine.medicine_name || "Medicine") +
+                            " expires on " +
+                            formatNotificationDate(
+                                medicine.expiry_date
+                            ) + ".",
+                        "⚠"
+                    );
+
+                }
+
+            });
+
+        } else {
+
+            console.error(
+                "Medicine notification error:",
+                medicinesResult.error.message
+            );
+
+        }
+
+        // ====================================
+        // PENDING LABORATORY TESTS
+        // ====================================
+
+        if (!laboratoryResult.error) {
+
+            const tests = laboratoryResult.data || [];
+
+            tests.forEach(test => {
+
+                const status = String(
+                    test.status || ""
+                ).toLowerCase();
+
+                if (
+                    ["pending", "sample collected", "processing"]
+                        .includes(status)
+                ) {
+
+                    addNotification(
+                        "lab_" + test.id,
+                        "Laboratory test pending",
+                        (test.test_name || "Laboratory test") +
+                            " is currently " + status + ".",
+                        "⌕"
+                    );
+
+                }
+
+            });
+
+        } else {
+
+            console.error(
+                "Laboratory notification error:",
+                laboratoryResult.error.message
+            );
+
+        }
+
+        // ====================================
+        // UNPAID INVOICES
+        // ====================================
+
+        if (!invoicesResult.error) {
+
+            const invoices = invoicesResult.data || [];
+
+            invoices.forEach(invoice => {
+
+                const status = String(
+                    invoice.status || ""
+                ).toLowerCase();
+
+                if (
+                    ["unpaid", "partially paid"].includes(status)
+                ) {
+
+                    addNotification(
+                        "invoice_" + invoice.id,
+                        "Outstanding invoice",
+                        "Invoice " +
+                            (invoice.invoice_number || "") +
+                            " has status: " + status + ".",
+                        "＄"
+                    );
+
+                }
+
+            });
+
+        } else {
+
+            console.error(
+                "Billing notification error:",
+                invoicesResult.error.message
+            );
+
+        }
+
+        renderNotifications();
+
+        console.log(
+            "ClinicCare notifications loaded:",
+            notifications.length
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Notification loading error:",
+            error
+        );
+
+        if (elements.notificationList) {
+
+            elements.notificationList.innerHTML =
+                '<div class="notification-empty">' +
+                'Unable to load notifications.' +
+                '</div>';
+
+        }
+
+    }
+
+}
+
+// ============================================
+// 10. RENDER NOTIFICATIONS
+// ============================================
+
+function renderNotifications() {
+
+    if (!elements.notificationList) return;
+
+    const readIds = getReadNotifications();
+
+    const unreadCount = notifications.filter(item =>
+        !readIds.includes(item.id)
+    ).length;
+
+    if (elements.notificationCount) {
+
+        elements.notificationCount.textContent =
+            unreadCount > 99 ? "99+" : unreadCount;
+
+        elements.notificationCount.hidden =
+            unreadCount === 0;
+
+    }
+
+    if (notifications.length === 0) {
+
+        elements.notificationList.innerHTML =
+            '<div class="notification-empty">' +
+            'You are all caught up. No new notifications.' +
+            '</div>';
+
+        return;
+
+    }
+
+    elements.notificationList.innerHTML =
+        notifications.map(item => {
+
+            const isRead = readIds.includes(item.id);
+
+            return `
+                <div class="notification-item"
+                     style="${isRead ? "opacity:.6;" : ""}">
+
+                    <div class="notification-icon">
+                        ${escapeHTML(item.icon)}
+                    </div>
+
+                    <div>
+                        <strong>${escapeHTML(item.title)}</strong>
+
+                        <p>${escapeHTML(item.message)}</p>
+
+                        ${
+                            isRead
+                            ? '<small>Read</small>'
+                            : '<small style="color:var(--green);">New</small>'
+                        }
+                    </div>
+
+                </div>
+            `;
+
+        }).join("");
+
+}
+
+// ============================================
+// 11. NOTIFICATION PANEL CONTROLS
+// ============================================
+
+if (elements.notificationButton) {
+
+    elements.notificationButton.addEventListener(
+        "click",
+        () => {
+
+            const isOpen =
+                elements.notificationPanel.classList.toggle("open");
+
+            elements.notificationButton.setAttribute(
+                "aria-expanded",
+                String(isOpen)
+            );
+
+        }
+    );
+
+}
+
+if (elements.closeNotifications) {
+
+    elements.closeNotifications.addEventListener(
+        "click",
+        () => {
+
+            elements.notificationPanel.classList.remove("open");
+
+            elements.notificationButton.setAttribute(
+                "aria-expanded",
+                "false"
+            );
+
+        }
+    );
+
+}
+
+// ============================================
+// 12. MARK ALL AS READ
+// ============================================
+
+if (elements.markAllRead) {
+
+    elements.markAllRead.addEventListener("click", () => {
+
+        const allIds = notifications.map(item => item.id);
+
+        saveReadNotifications(allIds);
+
+        renderNotifications();
+
+    });
+
+}
+
+// ============================================
+// 13. CLOSE PANEL WHEN CLICKING OUTSIDE
+// ============================================
+
+document.addEventListener("click", event => {
+
+    if (
+        elements.notificationPanel &&
+        elements.notificationButton &&
+        !event.target.closest(".notification-wrapper")
+    ) {
+
+        elements.notificationPanel.classList.remove("open");
+
+        elements.notificationButton.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
+    }
+
+});
+
+// ============================================
+// 14. CLOSE PANEL WITH ESCAPE KEY
+// ============================================
+
+document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+
+        elements.notificationPanel?.classList.remove("open");
+
+        elements.notificationButton?.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
+    }
+
+});
+
+// ============================================
+// 15. FINAL DASHBOARD INITIALIZATION
+// ============================================
+
+console.log("ClinicCare Dashboard JavaScript loaded.");
+
+});
