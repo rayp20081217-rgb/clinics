@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="en"><head>
+<!DOCTYPE html><html lang="en">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#146c43"><title>Patients | ClinicCare</title>
@@ -15,6 +16,104 @@
 
     [hidden] {
         display: none !important;
+    }
+
+    .notification-wrapper {
+        position: relative;
+    }
+
+    .notification-button {
+        position: relative;
+        border: 1px solid var(--line);
+        background: white;
+        border-radius: 10px;
+        padding: 10px 14px;
+        cursor: pointer;
+        font-size: 18px;
+    }
+
+    .notification-count {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        background: #dc3545;
+        color: white;
+        border-radius: 50%;
+        min-width: 19px;
+        height: 19px;
+        font-size: 11px;
+        display: grid;
+        place-items: center;
+    }
+
+    .notification-panel {
+        position: absolute;
+        right: 0;
+        top: 48px;
+        width: min(350px, 90vw);
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        z-index: 100;
+        padding: 16px;
+    }
+
+    .notification-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .notification-header button,
+    .notification-footer button {
+        border: 0;
+        background: none;
+        cursor: pointer;
+        color: var(--green);
+    }
+
+    .notification-item {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .notification-item:last-child {
+        border-bottom: 0;
+    }
+
+    .notification-item p {
+        margin: 4px 0;
+        font-size: 13px;
+    }
+
+    .notification-item small {
+        color: var(--muted);
+    }
+
+    .notification-footer {
+        padding-top: 12px;
+        text-align: right;
+    }
+
+    .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    @media(max-width: 600px) {
+        .page-heading {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .topbar-right {
+            gap: 8px;
+        }
     }
 </style>
 
@@ -72,7 +171,6 @@
 
     </nav>
 
-    <!-- SIDEBAR BOTTOM -->
     <div class="sidebar-bottom">
 
         <div class="user-mini">
@@ -112,6 +210,64 @@
         </div>
 
         <div class="topbar-right">
+
+            <div class="notification-wrapper">
+
+                <button
+                    type="button"
+                    class="notification-button"
+                    id="notificationButton"
+                    aria-label="Open notifications">
+
+                    ♧
+
+                    <span
+                        class="notification-count"
+                        id="notificationCount"
+                        hidden>0</span>
+
+                </button>
+
+                <div
+                    class="notification-panel"
+                    id="notificationPanel"
+                    hidden>
+
+                    <div class="notification-header">
+
+                        <h3>Notifications</h3>
+
+                        <button
+                            type="button"
+                            id="closeNotifications">
+
+                            ✕
+
+                        </button>
+
+                    </div>
+
+                    <div id="notificationList">
+
+                        <p class="muted">Loading notifications...</p>
+
+                    </div>
+
+                    <div class="notification-footer">
+
+                        <button
+                            type="button"
+                            id="markAllNotificationsRead">
+
+                            Mark all as read
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
 
             <span class="status-pill">
                 <i></i> System interface
@@ -201,136 +357,89 @@
 
         </div>
 
-
         <form id="patientForm">
 
             <input type="hidden" id="patientRecordId">
 
             <div class="form-grid">
 
-                <!-- FIRST NAME -->
                 <div class="form-group">
-
                     <label for="firstName">First Name *</label>
-
                     <input
                         type="text"
                         id="firstName"
                         required
                         maxlength="60"
                         placeholder="Enter first name">
-
                 </div>
 
-
-                <!-- LAST NAME -->
                 <div class="form-group">
-
                     <label for="lastName">Last Name *</label>
-
                     <input
                         type="text"
                         id="lastName"
                         required
                         maxlength="60"
                         placeholder="Enter last name">
-
                 </div>
 
-
-                <!-- DATE OF BIRTH -->
                 <div class="form-group">
-
                     <label for="dateOfBirth">Date of Birth *</label>
-
                     <input
                         type="date"
                         id="dateOfBirth"
                         required>
-
                 </div>
 
-
-                <!-- GENDER -->
                 <div class="form-group">
-
                     <label for="gender">Gender *</label>
-
                     <select id="gender" required>
-
                         <option value="">Select gender</option>
                         <option value="Male">Male</option>
                         <option value="Female">Female</option>
-
                     </select>
-
                 </div>
 
-
-                <!-- PHONE -->
                 <div class="form-group">
-
                     <label for="phone">Phone Number *</label>
-
                     <input
                         type="tel"
                         id="phone"
                         required
                         maxlength="20"
                         placeholder="+256 7XX XXX XXX">
-
                 </div>
 
-
-                <!-- EMAIL -->
                 <div class="form-group">
-
                     <label for="email">Email Address</label>
-
                     <input
                         type="email"
                         id="email"
                         maxlength="120"
                         placeholder="patient@example.com">
-
                 </div>
 
-
-                <!-- ADDRESS -->
                 <div class="form-group">
-
                     <label for="address">Residential Address</label>
-
                     <input
                         type="text"
                         id="address"
                         maxlength="200"
                         placeholder="Enter residential address">
-
                 </div>
 
-
-                <!-- EMERGENCY CONTACT -->
                 <div class="form-group">
-
                     <label for="emergencyContact">Emergency Contact</label>
-
                     <input
                         type="tel"
                         id="emergencyContact"
                         maxlength="20"
                         placeholder="Emergency contact number">
-
                 </div>
 
-
-                <!-- BLOOD GROUP -->
                 <div class="form-group">
-
                     <label for="bloodGroup">Blood Group</label>
-
                     <select id="bloodGroup">
-
                         <option value="">Unknown / Not recorded</option>
                         <option value="A+">A+</option>
                         <option value="A-">A-</option>
@@ -340,28 +449,19 @@
                         <option value="AB-">AB-</option>
                         <option value="O+">O+</option>
                         <option value="O-">O-</option>
-
                     </select>
-
                 </div>
 
-
-                <!-- REGISTRATION DATE -->
                 <div class="form-group">
-
                     <label for="registrationDate">Registration Date *</label>
-
                     <input
                         type="date"
                         id="registrationDate"
                         required>
-
                 </div>
 
             </div>
 
-
-            <!-- FORM BUTTONS -->
             <div class="form-actions">
 
                 <button
@@ -413,8 +513,6 @@
 
         </div>
 
-
-        <!-- SEARCH AND FILTER -->
         <div class="filter-bar">
 
             <input
@@ -423,7 +521,9 @@
                 placeholder="Search by patient ID, name, phone or email..."
                 aria-label="Search patients">
 
-            <select id="genderFilter" aria-label="Filter by gender">
+            <select
+                id="genderFilter"
+                aria-label="Filter by gender">
 
                 <option value="">All Genders</option>
                 <option value="Male">Male</option>
@@ -433,14 +533,11 @@
 
         </div>
 
-
-        <!-- PATIENT TABLE -->
         <div class="table-wrap">
 
             <table>
 
                 <thead>
-
                     <tr>
                         <th>Patient ID</th>
                         <th>Patient Name</th>
@@ -451,30 +548,20 @@
                         <th>Date Registered</th>
                         <th>Actions</th>
                     </tr>
-
                 </thead>
-
 
                 <tbody id="patientTableBody">
 
                     <tr>
-
                         <td colspan="8">
-
                             <div class="empty-state compact">
-
                                 <div class="empty-icon">▤</div>
-
                                 <strong>No patient records yet.</strong>
-
                                 <p>
                                     Register your first patient to get started.
                                 </p>
-
                             </div>
-
                         </td>
-
                     </tr>
 
                 </tbody>
@@ -486,14 +573,11 @@
     </section>
 
 
-    <!-- FOOTER -->
     <footer class="footer">
-
         ClinicCare · Small Clinic Management System
-
     </footer>
 
 </main>
 
-</div><!-- JAVASCRIPT FILES --><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-client.js"></script><script src="auth-guard.js"></script><script src="dashboard.js"></script><script src="logout.js"></script><script src="patient.js"></script></body>
-            </html>
+</div><!-- JAVASCRIPT --><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-client.js"></script><script src="auth-guard.js"></script><script src="dashboard.js"></script><script src="logout.js"></script><script src="patient.js"></script></body>
+                                        </html>
