@@ -1,10 +1,11 @@
-<!DOCTYPE html><html lang="en"><head>
+<!DOCTYPE html><html lang="en">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#146c43"><title>Settings & Staff | ClinicCare</title>
 
 <meta name="description"
-      content="Manage clinic information, preferences and staff records in ClinicCare.">
+      content="Manage clinic information, preferences and staff accounts in ClinicCare.">
 
 <link rel="stylesheet" href="./style.css">
 
@@ -13,32 +14,21 @@
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 20px;
-    }
-
-    .settings-section {
-        margin-bottom: 24px;
-    }
-
-    .settings-section h3 {
-        margin-bottom: 8px;
-    }
-
-    .settings-section p {
-        color: var(--muted);
         margin-bottom: 20px;
     }
 
     .settings-form {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 16px;
+        gap: 18px;
     }
 
     .settings-form .full-field {
         grid-column: 1 / -1;
     }
 
-    .settings-form label {
+    .settings-form label,
+    .settings-grid label {
         display: block;
         margin-bottom: 7px;
         font-weight: 600;
@@ -46,19 +36,24 @@
 
     .settings-form input,
     .settings-form select,
-    .settings-form textarea {
+    .settings-form textarea,
+    .settings-grid input,
+    .settings-grid select {
         width: 100%;
         padding: 12px;
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: 9px;
         font: inherit;
+        background: var(--white);
     }
 
-    .settings-actions {
-        display: flex;
-        justify-content: flex-end;
-        gap: 10px;
-        margin-top: 20px;
+    .settings-section {
+        margin-bottom: 24px;
+    }
+
+    .settings-section > p {
+        color: var(--muted);
+        margin: 8px 0 22px;
     }
 
     .settings-tabs {
@@ -69,9 +64,9 @@
     }
 
     .settings-tab {
-        padding: 10px 18px;
+        padding: 11px 18px;
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: 9px;
         background: var(--white);
         cursor: pointer;
         font: inherit;
@@ -84,13 +79,27 @@
         border-color: var(--green);
     }
 
-    .settings-panel[hidden] {
+    .settings-panel[hidden],
+    [hidden] {
         display: none !important;
+    }
+
+    .settings-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 22px;
+    }
+
+    .settings-message {
+        margin-top: 15px;
+        font-size: 14px;
+        font-weight: 600;
     }
 
     .staff-status {
         display: inline-block;
-        padding: 5px 10px;
+        padding: 5px 11px;
         border-radius: 20px;
         font-size: 12px;
         font-weight: 700;
@@ -116,10 +125,17 @@
         cursor: pointer;
     }
 
-    .settings-message {
-        margin-top: 15px;
-        font-size: 14px;
-        font-weight: 600;
+    .stat-card h2 {
+        margin-top: 10px;
+    }
+
+    .logout-link {
+        width: 100%;
+        border: 0;
+        text-align: left;
+        cursor: pointer;
+        background: transparent;
+        font: inherit;
     }
 
     @media (max-width: 760px) {
@@ -131,86 +147,167 @@
         .settings-form .full-field {
             grid-column: auto;
         }
+
+        .settings-actions {
+            flex-wrap: wrap;
+        }
     }
 </style>
 
 </head><body><div class="app-layout"><!-- SIDEBAR -->
 <aside class="sidebar">
 
-    <div class="brand">
-        <div class="brand-mark">C</div>
+    <a class="brand" href="dashboard.html">
+        <span class="brand-mark">+</span>
         <span>ClinicCare</span>
-    </div>
+    </a>
+
+    <p class="side-label">WORKSPACE</p>
 
     <nav class="side-nav">
 
-        <a href="dashboard.html" class="nav-link">
-            Dashboard
+        <a class="nav-link" href="dashboard.html">
+            <span class="nav-icon"></span>Dashboard
         </a>
 
-        <a href="patients.html" class="nav-link">
-            Patients
+        <a class="nav-link" href="patients.html">
+            <span class="nav-icon"></span>Patients
         </a>
 
-        <a href="appointments.html" class="nav-link">
-            Appointments
+        <a class="nav-link" href="appointments.html">
+            <span class="nav-icon"></span>Appointments
         </a>
 
-        <a href="pharmacy.html" class="nav-link">
-            Pharmacy
+        <a class="nav-link" href="consultations.html">
+            <span class="nav-icon"></span>Consultations
         </a>
 
-        <a href="laboratory.html" class="nav-link">
-            Laboratory
+        <a class="nav-link" href="pharmacy.html">
+            <span class="nav-icon"></span>Pharmacy
         </a>
 
-        <a href="billing.html" class="nav-link">
-            Billing
+        <a class="nav-link" href="laboratory.html">
+            <span class="nav-icon"></span>Laboratory
         </a>
 
-        <a href="settings.html" class="nav-link active">
-            Settings & Staff
+        <a class="nav-link" href="billing.html">
+            <span class="nav-icon"></span>Billing & Payments
+        </a>
+
+        <a class="nav-link" href="staff.html">
+            <span class="nav-icon"></span>Staff
+        </a>
+
+        <a class="nav-link" href="reports.html">
+            <span class="nav-icon"></span>Reports
+        </a>
+
+        <a class="nav-link active" href="settings.html">
+            <span class="nav-icon"></span>Settings
         </a>
 
     </nav>
 
     <div class="sidebar-bottom">
+
         <div class="user-mini">
-            <div class="avatar">CC</div>
+            <div class="avatar" id="staffAvatar">CC</div>
+
             <div>
-                <strong id="sidebarUserName">Clinic Staff</strong>
-                <small id="sidebarUserRole">Staff Account</small>
+                <strong id="staffName">Clinic Staff</strong>
+                <small id="staffRole">Staff Account</small>
             </div>
         </div>
 
-        <button type="button" id="logoutButton" class="btn">
-            Logout
+        <button type="button"
+                id="logoutBtn"
+                class="nav-link logout-link">
+            ↪ Sign out
         </button>
+
     </div>
 
 </aside>
 
 
-<!-- MAIN CONTENT -->
+<!-- MAIN AREA -->
 <main class="main-area">
 
+    <!-- TOPBAR -->
     <header class="topbar">
+
         <div>
+            <span class="eyebrow">CLINIC WORKSPACE</span>
             <h2>Settings & Staff</h2>
-            <p>Manage clinic information and staff accounts.</p>
         </div>
 
-        <span class="status-pill">Administration</span>
+        <div class="topbar-right">
+
+            <div class="notification-wrapper">
+
+                <button type="button"
+                        id="notificationButton"
+                        class="notification-button"
+                        aria-label="Notifications">
+                    ♧
+                    <span id="notificationCount">0</span>
+                </button>
+
+                <div id="notificationPanel"
+                     class="notification-panel"
+                     hidden>
+
+                    <div class="panel-header">
+                        <h3>Notifications</h3>
+
+                        <button type="button"
+                                id="closeNotifications"
+                                class="btn">
+                            Close
+                        </button>
+                    </div>
+
+                    <div id="notificationList">
+                        <p class="muted">No notifications.</p>
+                    </div>
+
+                    <button type="button"
+                            id="markAllNotificationsRead"
+                            class="btn">
+                        Mark all as read
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="avatar" id="topAvatar">CC</div>
+
+        </div>
+
     </header>
 
 
+    <!-- PAGE HEADING -->
     <section class="page-heading">
-        <h1>System Settings</h1>
-        <p>Configure your clinic and manage authorized staff.</p>
+
+        <div>
+            <span class="eyebrow">ADMINISTRATION</span>
+            <h1>System Settings</h1>
+
+            <p>
+                Configure clinic information and manage authorized staff accounts.
+            </p>
+        </div>
+
+        <span class="status-pill">
+            <i></i> Administration
+        </span>
+
     </section>
 
 
-    <!-- TABS -->
+    <!-- SETTINGS TABS -->
     <div class="settings-tabs">
 
         <button type="button"
@@ -229,15 +326,20 @@
 
 
     <!-- CLINIC SETTINGS -->
-    <section id="clinicSettings" class="settings-panel">
+    <section id="clinicSettings"
+             class="settings-panel">
 
         <div class="panel settings-section">
 
-            <h3>Clinic Information</h3>
+            <div class="panel-header">
+                <div>
+                    <h3>Clinic Information</h3>
 
-            <p>
-                Update the basic information displayed throughout ClinicCare.
-            </p>
+                    <p class="muted">
+                        Update the basic information displayed throughout ClinicCare.
+                    </p>
+                </div>
+            </div>
 
             <form id="clinicSettingsForm">
 
@@ -245,28 +347,35 @@
 
                     <div>
                         <label for="clinicName">Clinic Name</label>
+
                         <input type="text"
                                id="clinicName"
                                required
-                               maxlength="150">
+                               maxlength="150"
+                               placeholder="Enter clinic name">
                     </div>
 
                     <div>
                         <label for="clinicEmail">Clinic Email</label>
+
                         <input type="email"
                                id="clinicEmail"
-                               maxlength="150">
+                               maxlength="150"
+                               placeholder="Enter clinic email">
                     </div>
 
                     <div>
                         <label for="clinicPhone">Phone Number</label>
+
                         <input type="tel"
                                id="clinicPhone"
-                               maxlength="30">
+                               maxlength="30"
+                               placeholder="Enter phone number">
                     </div>
 
                     <div>
                         <label for="clinicCurrency">Currency</label>
+
                         <select id="clinicCurrency" required>
                             <option value="UGX">UGX - Uganda Shilling</option>
                             <option value="USD">USD - US Dollar</option>
@@ -277,32 +386,28 @@
 
                     <div>
                         <label for="clinicTimezone">Timezone</label>
+
                         <select id="clinicTimezone" required>
-                            <option value="Africa/Kampala">
-                                Africa/Kampala
-                            </option>
-                            <option value="Africa/Nairobi">
-                                Africa/Nairobi
-                            </option>
-                            <option value="Africa/Dar_es_Salaam">
-                                Africa/Dar_es_Salaam
-                            </option>
-                            <option value="UTC">
-                                UTC
-                            </option>
+                            <option value="Africa/Kampala">Africa/Kampala</option>
+                            <option value="Africa/Nairobi">Africa/Nairobi</option>
+                            <option value="Africa/Dar_es_Salaam">Africa/Dar_es_Salaam</option>
+                            <option value="UTC">UTC</option>
                         </select>
                     </div>
 
                     <div class="full-field">
                         <label for="clinicAddress">Clinic Address</label>
+
                         <textarea id="clinicAddress"
                                   rows="3"
-                                  maxlength="500"></textarea>
+                                  maxlength="500"
+                                  placeholder="Enter clinic address"></textarea>
                     </div>
 
                 </div>
 
                 <div class="settings-actions">
+
                     <button type="reset" class="btn">
                         Reset
                     </button>
@@ -312,6 +417,7 @@
                             id="saveClinicSettings">
                         Save Settings
                     </button>
+
                 </div>
 
                 <div id="clinicSettingsMessage"
@@ -331,40 +437,48 @@
              class="settings-panel"
              hidden>
 
+        <!-- STAFF STATISTICS -->
         <div class="stats-grid">
 
             <div class="stat-card">
                 <span>Total Staff</span>
                 <h2 id="totalStaff">0</h2>
+                <small>Registered staff members</small>
             </div>
 
             <div class="stat-card">
                 <span>Active Staff</span>
                 <h2 id="activeStaff">0</h2>
+                <small>Currently active accounts</small>
             </div>
 
             <div class="stat-card">
                 <span>Inactive Staff</span>
                 <h2 id="inactiveStaff">0</h2>
+                <small>Inactive accounts</small>
             </div>
 
             <div class="stat-card">
                 <span>Administrators</span>
                 <h2 id="adminStaff">0</h2>
+                <small>Administrator accounts</small>
             </div>
 
         </div>
 
 
-        <!-- STAFF FORM -->
+        <!-- STAFF EDIT FORM -->
         <div class="panel settings-section"
              id="staffFormSection"
              hidden>
 
             <div class="panel-header">
+
                 <div>
                     <h3 id="staffFormTitle">Edit Staff Member</h3>
-                    <p>Update staff profile information.</p>
+                    <p class="muted">
+                        Update staff profile information and assigned role.
+                    </p>
                 </div>
 
                 <button type="button"
@@ -372,6 +486,7 @@
                         id="closeStaffForm">
                     Close
                 </button>
+
             </div>
 
             <form id="staffForm">
@@ -382,6 +497,7 @@
 
                     <div>
                         <label for="staffFullName">Full Name</label>
+
                         <input type="text"
                                id="staffFullName"
                                required
@@ -390,6 +506,7 @@
 
                     <div>
                         <label for="staffEmail">Email</label>
+
                         <input type="email"
                                id="staffEmail"
                                maxlength="150">
@@ -397,6 +514,7 @@
 
                     <div>
                         <label for="staffPhone">Phone Number</label>
+
                         <input type="tel"
                                id="staffPhone"
                                maxlength="30">
@@ -404,6 +522,7 @@
 
                     <div>
                         <label for="staffRole">Role</label>
+
                         <select id="staffRole" required>
                             <option value="admin">Administrator</option>
                             <option value="doctor">Doctor</option>
@@ -414,6 +533,7 @@
 
                     <div>
                         <label for="staffDepartment">Department</label>
+
                         <input type="text"
                                id="staffDepartment"
                                maxlength="100">
@@ -421,6 +541,7 @@
 
                     <div>
                         <label for="staffJobTitle">Job Title</label>
+
                         <input type="text"
                                id="staffJobTitle"
                                maxlength="100">
@@ -454,29 +575,34 @@
         </div>
 
 
-        <!-- STAFF TABLE -->
+        <!-- STAFF DIRECTORY -->
         <div class="panel">
 
             <div class="panel-header">
 
                 <div>
                     <h3>Staff Directory</h3>
-                    <p>View and manage registered staff members.</p>
+
+                    <p class="muted">
+                        View and manage registered clinic staff members.
+                    </p>
                 </div>
 
                 <button type="button"
                         class="btn"
                         id="refreshStaff">
-                    Refresh
+                    ↻ Refresh
                 </button>
 
             </div>
 
 
+            <!-- SEARCH AND FILTER -->
             <div class="settings-grid">
 
                 <div>
                     <label for="staffSearch">Search Staff</label>
+
                     <input type="search"
                            id="staffSearch"
                            placeholder="Search by name or email...">
@@ -484,6 +610,7 @@
 
                 <div>
                     <label for="staffStatusFilter">Filter by Status</label>
+
                     <select id="staffStatusFilter">
                         <option value="">All Staff</option>
                         <option value="true">Active</option>
@@ -494,6 +621,7 @@
             </div>
 
 
+            <!-- STAFF TABLE -->
             <div class="table-wrap">
 
                 <table>
@@ -533,11 +661,13 @@
     </section>
 
 
+    <!-- FOOTER -->
     <footer class="footer">
         <p>© 2026 ClinicCare. All rights reserved.</p>
+        <span>Small Clinic Management System</span>
     </footer>
 
 </main>
 
 </div><!-- JAVASCRIPT FILES --><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-client.js"></script><script src="./auth-guard.js"></script><script src="./dashboard.js"></script><script src="./logout.js"></script><script src="./settings.js"></script></body>
-  </html>
+            </html>
